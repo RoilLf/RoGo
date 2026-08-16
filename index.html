@@ -1,0 +1,2071 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#070711">
+<title>NovaPlay</title>
+
+<style>
+*{
+  box-sizing:border-box;
+  margin:0;
+  padding:0;
+}
+
+:root{
+  --bg:#070711;
+  --panel:rgba(18,18,31,.72);
+  --panel2:rgba(255,255,255,.055);
+  --line:rgba(255,255,255,.10);
+  --text:#fff;
+  --muted:#9295ad;
+  --purple:#865cff;
+  --blue:#19c9ff;
+}
+
+html{
+  scroll-behavior:smooth;
+}
+
+body{
+  min-height:100vh;
+  color:var(--text);
+  background:var(--bg);
+  font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  overflow-x:hidden;
+}
+
+/* =========================
+   CRAZY BACKGROUND
+========================= */
+
+.bg{
+  position:fixed;
+  inset:0;
+  z-index:-10;
+  overflow:hidden;
+  background:
+    radial-gradient(circle at 20% 0%,#3d237b55,transparent 35%),
+    radial-gradient(circle at 100% 15%,#006b9d44,transparent 34%),
+    radial-gradient(circle at 50% 100%,#45258b33,transparent 40%),
+    #070711;
+}
+
+.noise{
+  position:absolute;
+  inset:0;
+  opacity:.045;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.grid{
+  position:absolute;
+  width:200%;
+  height:100%;
+  left:-50%;
+  top:35%;
+  opacity:.12;
+  background-image:
+    linear-gradient(rgba(150,120,255,.25) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(150,120,255,.25) 1px,transparent 1px);
+  background-size:55px 55px;
+  transform:
+    perspective(600px)
+    rotateX(65deg);
+  mask-image:linear-gradient(to bottom,transparent,black 30%,transparent);
+}
+
+.orb{
+  position:absolute;
+  border-radius:50%;
+  filter:blur(90px);
+  pointer-events:none;
+  animation:orbFloat 12s ease-in-out infinite;
+}
+
+.orb.a{
+  width:420px;
+  height:420px;
+  background:#7652ff;
+  top:-170px;
+  left:-130px;
+  opacity:.28;
+}
+
+.orb.b{
+  width:350px;
+  height:350px;
+  background:#00bfff;
+  right:-130px;
+  top:20%;
+  opacity:.20;
+  animation-delay:-4s;
+}
+
+.orb.c{
+  width:300px;
+  height:300px;
+  background:#b13cff;
+  bottom:-150px;
+  left:30%;
+  opacity:.17;
+  animation-delay:-7s;
+}
+
+@keyframes orbFloat{
+  0%,100%{
+    transform:translate(0,0) scale(1);
+  }
+  50%{
+    transform:translate(40px,-35px) scale(1.1);
+  }
+}
+
+/* =========================
+   NAVBAR
+========================= */
+
+.navbar{
+  position:sticky;
+  top:0;
+  z-index:100;
+  height:74px;
+  display:flex;
+  align-items:center;
+  gap:30px;
+  padding:0 5%;
+  border-bottom:1px solid var(--line);
+  background:rgba(6,7,15,.68);
+  backdrop-filter:blur(25px);
+  -webkit-backdrop-filter:blur(25px);
+}
+
+.logo{
+  border:0;
+  background:none;
+  color:white;
+  display:flex;
+  align-items:center;
+  gap:11px;
+  font-size:19px;
+  font-weight:900;
+  cursor:pointer;
+}
+
+.logoIcon{
+  width:37px;
+  height:37px;
+  display:grid;
+  place-items:center;
+  border-radius:12px;
+  background:linear-gradient(135deg,#8c5cff,#18cfff);
+  box-shadow:
+    0 0 25px #785aff66,
+    inset 0 1px 1px #fff6;
+}
+
+.nav{
+  display:flex;
+  gap:4px;
+}
+
+.nav button{
+  border:0;
+  background:none;
+  color:#9295aa;
+  padding:10px 15px;
+  border-radius:11px;
+  cursor:pointer;
+  transition:.2s;
+}
+
+.nav button:hover,
+.nav button.active{
+  color:white;
+  background:#ffffff0c;
+}
+
+.navRight{
+  margin-left:auto;
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+
+.iconBtn,
+.userBtn{
+  border:1px solid var(--line);
+  background:#ffffff07;
+  color:white;
+  border-radius:12px;
+  cursor:pointer;
+}
+
+.iconBtn{
+  width:41px;
+  height:41px;
+  font-size:18px;
+}
+
+.userBtn{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding:7px 11px;
+}
+
+.userAvatar{
+  width:27px;
+  height:27px;
+  border-radius:8px;
+  display:grid;
+  place-items:center;
+  font-weight:900;
+  background:linear-gradient(135deg,#805aff,#12caff);
+}
+
+/* =========================
+   MAIN
+========================= */
+
+main{
+  max-width:1450px;
+  margin:auto;
+  padding:35px 5% 100px;
+}
+
+.page{
+  display:none;
+  animation:pageIn .35s ease;
+}
+
+.page.active{
+  display:block;
+}
+
+@keyframes pageIn{
+  from{
+    opacity:0;
+    transform:translateY(12px);
+  }
+  to{
+    opacity:1;
+    transform:none;
+  }
+}
+
+/* =========================
+   HERO
+========================= */
+
+.hero{
+  min-height:480px;
+  padding:55px;
+  position:relative;
+  overflow:hidden;
+  display:grid;
+  grid-template-columns:1.15fr .85fr;
+  align-items:center;
+  border:1px solid var(--line);
+  border-radius:32px;
+  background:
+    linear-gradient(135deg,#ffffff0d,#ffffff02);
+  box-shadow:
+    0 40px 120px #0008,
+    inset 0 1px #fff09;
+  backdrop-filter:blur(25px);
+}
+
+.hero:before{
+  content:"";
+  position:absolute;
+  width:500px;
+  height:500px;
+  right:-180px;
+  top:-220px;
+  border-radius:50%;
+  background:#765aff22;
+  filter:blur(30px);
+}
+
+.heroContent{
+  position:relative;
+  z-index:2;
+}
+
+.eyebrow{
+  color:#76ddff;
+  font-size:10px;
+  letter-spacing:2.5px;
+  font-weight:900;
+}
+
+.hero h1{
+  font-size:clamp(48px,7vw,86px);
+  line-height:.9;
+  letter-spacing:-5px;
+  margin:15px 0 23px;
+}
+
+.hero h1 span{
+  display:block;
+  background:linear-gradient(90deg,#9d70ff,#42dcff);
+  -webkit-background-clip:text;
+  color:transparent;
+}
+
+.hero p{
+  max-width:600px;
+  color:#a0a4bb;
+  line-height:1.75;
+}
+
+.heroButtons{
+  display:flex;
+  gap:10px;
+  margin-top:30px;
+}
+
+.primary{
+  border:0;
+  padding:14px 19px;
+  border-radius:13px;
+  color:white;
+  font-weight:850;
+  background:linear-gradient(100deg,#8055ff,#15c9ef);
+  box-shadow:0 15px 45px #645cff30;
+  cursor:pointer;
+  transition:.2s;
+}
+
+.primary:hover{
+  transform:translateY(-2px);
+  box-shadow:0 20px 55px #645cff55;
+}
+
+.secondary{
+  padding:14px 19px;
+  border-radius:13px;
+  color:white;
+  border:1px solid var(--line);
+  background:#ffffff06;
+  cursor:pointer;
+}
+
+.heroVisual{
+  min-height:330px;
+  position:relative;
+  display:grid;
+  place-items:center;
+}
+
+.heroCore{
+  width:190px;
+  height:190px;
+  display:grid;
+  place-items:center;
+  border-radius:52px;
+  font-size:100px;
+  font-weight:950;
+  background:
+    linear-gradient(135deg,#8b58ff,#0fcfff);
+  box-shadow:
+    0 0 50px #695aff66,
+    0 40px 100px #0008,
+    inset 0 2px #fff5;
+  transform:rotate(-8deg);
+  animation:coreFloat 5s ease-in-out infinite;
+}
+
+@keyframes coreFloat{
+  50%{
+    transform:rotate(5deg) translateY(-15px);
+  }
+}
+
+.floatCard{
+  position:absolute;
+  padding:10px 14px;
+  border-radius:11px;
+  border:1px solid #ffffff16;
+  background:#10111ee8;
+  box-shadow:0 15px 40px #0005;
+  font-size:9px;
+  font-weight:900;
+  letter-spacing:1px;
+  backdrop-filter:blur(15px);
+}
+
+.floatCard.one{
+  top:8%;
+  right:3%;
+}
+
+.floatCard.two{
+  bottom:7%;
+  left:2%;
+}
+
+.floatCard.three{
+  top:48%;
+  left:0;
+}
+
+/* =========================
+   SECTION
+========================= */
+
+.section{
+  margin-top:55px;
+}
+
+.sectionHead,
+.pageHead{
+  display:flex;
+  align-items:end;
+  justify-content:space-between;
+  gap:20px;
+  margin-bottom:20px;
+}
+
+.sectionHead h2,
+.pageHead h1{
+  margin-top:7px;
+  font-size:29px;
+}
+
+.textBtn{
+  border:0;
+  background:none;
+  color:#9ca1b8;
+  cursor:pointer;
+}
+
+/* =========================
+   SEARCH
+========================= */
+
+.search{
+  display:flex;
+  align-items:center;
+  gap:7px;
+  min-width:min(450px,60vw);
+  padding:5px 6px 5px 13px;
+  border:1px solid var(--line);
+  background:#ffffff06;
+  border-radius:13px;
+}
+
+.search input{
+  flex:1;
+  min-width:0;
+  border:0;
+  outline:0;
+  background:none;
+  color:white;
+}
+
+.search button{
+  border:0;
+  color:white;
+  background:#ffffff0d;
+  padding:9px 13px;
+  border-radius:9px;
+  cursor:pointer;
+}
+
+/* =========================
+   GAME CARDS
+========================= */
+
+.gameGrid{
+  display:grid;
+  grid-template-columns:
+    repeat(auto-fill,minmax(225px,1fr));
+  gap:17px;
+}
+
+.gameCard{
+  overflow:hidden;
+  position:relative;
+  border-radius:19px;
+  border:1px solid #ffffff0d;
+  background:#0d0f1ad9;
+  cursor:pointer;
+  transition:.25s;
+  box-shadow:0 12px 35px #0003;
+}
+
+.gameCard:hover{
+  transform:translateY(-7px);
+  border-color:#ffffff22;
+  box-shadow:
+    0 30px 70px #0008,
+    0 0 30px #715cff12;
+}
+
+.thumb{
+  position:relative;
+  aspect-ratio:16/10;
+  overflow:hidden;
+  background:#151728;
+}
+
+.thumb img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  display:block;
+  transition:.45s;
+}
+
+.gameCard:hover .thumb img{
+  transform:scale(1.07);
+}
+
+.live{
+  position:absolute;
+  top:10px;
+  left:10px;
+  padding:5px 8px;
+  border-radius:7px;
+  font-size:8px;
+  font-weight:950;
+  letter-spacing:1px;
+  background:#070912dd;
+  border:1px solid #ffffff12;
+  backdrop-filter:blur(8px);
+}
+
+.cardBody{
+  padding:14px;
+}
+
+.cardBody h3{
+  margin:0;
+  font-size:15px;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+
+.creator{
+  margin:5px 0 12px;
+  color:#777d95;
+  font-size:11px;
+}
+
+.meta{
+  display:flex;
+  gap:12px;
+  color:#a8adc2;
+  font-size:10px;
+}
+
+/* =========================
+   PLAYER CARDS
+========================= */
+
+.playerGrid{
+  display:grid;
+  grid-template-columns:
+    repeat(auto-fill,minmax(290px,1fr));
+  gap:14px;
+}
+
+.playerCard{
+  display:flex;
+  align-items:center;
+  gap:13px;
+  padding:14px;
+  border-radius:17px;
+  border:1px solid #ffffff0d;
+  background:#0d0f1ad9;
+  transition:.2s;
+}
+
+.playerCard:hover{
+  transform:translateY(-3px);
+  border-color:#ffffff1c;
+}
+
+.playerCard img{
+  width:60px;
+  height:60px;
+  border-radius:17px;
+  object-fit:cover;
+}
+
+.playerInfo{
+  flex:1;
+  min-width:0;
+}
+
+.playerInfo h3{
+  margin:0;
+  font-size:14px;
+}
+
+.playerInfo p{
+  margin-top:4px;
+  color:#777d95;
+  font-size:11px;
+}
+
+.viewPlayer{
+  border:0;
+  padding:9px 12px;
+  border-radius:9px;
+  background:#ffffff0a;
+  color:white;
+  cursor:pointer;
+}
+
+/* =========================
+   MODAL
+========================= */
+
+.modal{
+  position:fixed;
+  inset:0;
+  z-index:500;
+  display:grid;
+  place-items:center;
+  padding:18px;
+}
+
+.modal.hidden{
+  display:none;
+}
+
+.modalBack{
+  position:absolute;
+  inset:0;
+  background:#000b;
+  backdrop-filter:blur(13px);
+}
+
+.modalBox{
+  position:relative;
+  width:min(720px,100%);
+  overflow:hidden;
+  border-radius:26px;
+  border:1px solid #ffffff18;
+  background:
+    linear-gradient(135deg,#161728f5,#0b0c16f7);
+  box-shadow:
+    0 50px 150px #000d;
+  animation:modalIn .25s cubic-bezier(.2,.8,.2,1);
+}
+
+@keyframes modalIn{
+  from{
+    opacity:0;
+    transform:
+      translateY(25px)
+      scale(.94);
+  }
+  to{
+    opacity:1;
+    transform:none;
+  }
+}
+
+.modalClose{
+  position:absolute;
+  right:14px;
+  top:14px;
+  z-index:5;
+  width:38px;
+  height:38px;
+  border-radius:50%;
+  border:1px solid #ffffff18;
+  color:white;
+  background:#060711bb;
+  cursor:pointer;
+}
+
+.modalImage{
+  height:280px;
+  position:relative;
+}
+
+.modalImage:after{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:
+    linear-gradient(
+      to bottom,
+      transparent 35%,
+      #0b0c16 100%
+    );
+}
+
+.modalImage img{
+  width:100%;
+  height:100%;
+  object-fit:cover;
+}
+
+.modalBody{
+  padding:25px;
+  margin-top:-35px;
+  position:relative;
+  z-index:2;
+}
+
+.modalBody h2{
+  margin:8px 0;
+  font-size:30px;
+}
+
+.modalBody p{
+  color:#9297ad;
+  line-height:1.65;
+}
+
+.modalActions{
+  display:flex;
+  gap:10px;
+  margin-top:23px;
+}
+
+/* =========================
+   TOAST
+========================= */
+
+.toast{
+  position:fixed;
+  z-index:1000;
+  left:50%;
+  bottom:25px;
+  transform:translate(-50%,25px);
+  opacity:0;
+  padding:12px 17px;
+  border:1px solid #ffffff14;
+  border-radius:12px;
+  background:#151725;
+  box-shadow:0 15px 50px #0008;
+  transition:.25s;
+}
+
+.toast.show{
+  opacity:1;
+  transform:translate(-50%,0);
+}
+
+/* =========================
+   MOBILE
+========================= */
+
+.mobileNav{
+  display:none;
+}
+
+@media(max-width:800px){
+
+  .navbar{
+    height:65px;
+    padding:0 4%;
+  }
+
+  .nav{
+    display:none;
+  }
+
+  .userBtn span:last-child{
+    display:none;
+  }
+
+  main{
+    padding:
+      25px 4% 100px;
+  }
+
+  .hero{
+    min-height:480px;
+    padding:32px 24px;
+    display:block;
+  }
+
+  .hero h1{
+    font-size:50px;
+    letter-spacing:-3px;
+  }
+
+  .heroVisual{
+    display:none;
+  }
+
+  .sectionHead,
+  .pageHead{
+    flex-direction:column;
+    align-items:stretch;
+  }
+
+  .search{
+    min-width:0;
+    width:100%;
+  }
+
+  .gameGrid{
+    grid-template-columns:repeat(2,1fr);
+    gap:10px;
+  }
+
+  .playerGrid{
+    grid-template-columns:1fr;
+  }
+
+  .gameCard{
+    border-radius:14px;
+  }
+
+  .cardBody{
+    padding:11px;
+  }
+
+  .cardBody h3{
+    font-size:12px;
+  }
+
+  .creator{
+    font-size:9px;
+  }
+
+  .meta{
+    font-size:8px;
+  }
+
+  .mobileNav{
+    position:fixed;
+    display:flex;
+    left:10px;
+    right:10px;
+    bottom:10px;
+    z-index:150;
+    padding:8px;
+    border-radius:19px;
+    border:1px solid #ffffff12;
+    background:#0b0c16dd;
+    backdrop-filter:blur(22px);
+    box-shadow:0 15px 60px #000b;
+  }
+
+  .mobileNav button{
+    flex:1;
+    border:0;
+    background:none;
+    color:#777d95;
+    padding:10px;
+    border-radius:12px;
+    font-size:11px;
+  }
+
+  .mobileNav button.active{
+    color:white;
+    background:#ffffff0c;
+  }
+
+  .modalImage{
+    height:210px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<!-- BACKGROUND -->
+
+<div class="bg">
+  <div class="orb a"></div>
+  <div class="orb b"></div>
+  <div class="orb c"></div>
+  <div class="grid"></div>
+  <div class="noise"></div>
+</div>
+
+
+<!-- NAV -->
+
+<header class="navbar">
+
+  <button class="logo" onclick="page('home')">
+    <span class="logoIcon">N</span>
+    <span>NovaPlay</span>
+  </button>
+
+  <nav class="nav">
+
+    <button class="active" data-page="home">
+      Home
+    </button>
+
+    <button data-page="discover">
+      Discover
+    </button>
+
+    <button data-page="players">
+      Players
+    </button>
+
+  </nav>
+
+  <div class="navRight">
+
+    <button class="iconBtn" onclick="refreshGames()">
+      ↻
+    </button>
+
+    <button class="userBtn" onclick="toast('NovaPlay profile')">
+      <span class="userAvatar">N</span>
+      <span>My Profile</span>
+    </button>
+
+  </div>
+
+</header>
+
+
+<main>
+
+<!-- HOME -->
+
+<section id="home" class="page active">
+
+  <section class="hero">
+
+    <div class="heroContent">
+
+      <div class="eyebrow">
+        NOVAPLAY • NEXT GEN DISCOVERY
+      </div>
+
+      <h1>
+        Your world.
+        <span>Your games.</span>
+      </h1>
+
+      <p>
+        A futuristic Roblox-style discovery experience
+        built around games, players and a beautiful
+        custom interface.
+      </p>
+
+      <div class="heroButtons">
+
+        <button
+          class="primary"
+          onclick="page('discover')"
+        >
+          Explore Games →
+        </button>
+
+        <button
+          class="secondary"
+          onclick="page('players')"
+        >
+          Find Players
+        </button>
+
+      </div>
+
+    </div>
+
+    <div class="heroVisual">
+
+      <div class="floatCard one">
+        ✦ LIVE DISCOVERY
+      </div>
+
+      <div class="heroCore">
+        N
+      </div>
+
+      <div class="floatCard two">
+        ⚡ FAST • CLEAN • FUTURISTIC
+      </div>
+
+      <div class="floatCard three">
+        ◉ ONLINE
+      </div>
+
+    </div>
+
+  </section>
+
+
+  <section class="section">
+
+    <div class="sectionHead">
+
+      <div>
+        <div class="eyebrow">
+          TRENDING NOW
+        </div>
+
+        <h2>
+          Popular Experiences
+        </h2>
+      </div>
+
+      <button
+        class="textBtn"
+        onclick="page('discover')"
+      >
+        See everything →
+      </button>
+
+    </div>
+
+    <div
+      id="featuredGames"
+      class="gameGrid"
+    ></div>
+
+  </section>
+
+</section>
+
+
+<!-- DISCOVER -->
+
+<section id="discover" class="page">
+
+  <div class="pageHead">
+
+    <div>
+      <div class="eyebrow">
+        DISCOVER
+      </div>
+
+      <h1>
+        Games
+      </h1>
+    </div>
+
+    <div class="search">
+
+      <span>⌕</span>
+
+      <input
+        id="gameSearch"
+        placeholder="Search experiences..."
+      >
+
+      <button onclick="searchGames()">
+        Search
+      </button>
+
+    </div>
+
+  </div>
+
+  <div id="gameStatus"></div>
+
+  <div
+    id="gamesGrid"
+    class="gameGrid"
+  ></div>
+
+</section>
+
+
+<!-- PLAYERS -->
+
+<section id="players" class="page">
+
+  <div class="pageHead">
+
+    <div>
+      <div class="eyebrow">
+        COMMUNITY
+      </div>
+
+      <h1>
+        Players
+      </h1>
+    </div>
+
+    <div class="search">
+
+      <span>⌕</span>
+
+      <input
+        id="playerSearch"
+        placeholder="Search username..."
+      >
+
+      <button onclick="searchPlayers()">
+        Search
+      </button>
+
+    </div>
+
+  </div>
+
+  <div
+    id="playerStatus"
+    class="status"
+  >
+    Search for a public Roblox username.
+  </div>
+
+  <div
+    id="playersGrid"
+    class="playerGrid"
+  ></div>
+
+</section>
+
+</main>
+
+
+<!-- MOBILE NAV -->
+
+<div class="mobileNav">
+
+  <button
+    class="active"
+    data-mobile="home"
+    onclick="page('home')"
+  >
+    🏠<br>Home
+  </button>
+
+  <button
+    data-mobile="discover"
+    onclick="page('discover')"
+  >
+    🎮<br>Games
+  </button>
+
+  <button
+    data-mobile="players"
+    onclick="page('players')"
+  >
+    👥<br>Players
+  </button>
+
+</div>
+
+
+<!-- MODAL -->
+
+<div
+  id="modal"
+  class="modal hidden"
+>
+
+  <div
+    class="modalBack"
+    onclick="closeModal()"
+  ></div>
+
+  <div
+    id="modalBox"
+    class="modalBox"
+  ></div>
+
+</div>
+
+
+<div
+  id="toast"
+  class="toast"
+></div>
+
+
+<script>
+
+/* =========================================
+   NOVAPLAY ENGINE
+========================================= */
+
+const state = {
+  games: []
+};
+
+
+/* PAGE SYSTEM */
+
+function page(name){
+
+  document
+    .querySelectorAll(".page")
+    .forEach(p =>
+      p.classList.remove("active")
+    );
+
+  document
+    .getElementById(name)
+    ?.classList.add("active");
+
+  document
+    .querySelectorAll(".nav button")
+    .forEach(button => {
+
+      button.classList.toggle(
+        "active",
+        button.dataset.page === name
+      );
+
+    });
+
+  document
+    .querySelectorAll(".mobileNav button")
+    .forEach(button => {
+
+      button.classList.toggle(
+        "active",
+        button.dataset.mobile === name
+      );
+
+    });
+
+  window.scrollTo({
+    top:0,
+    behavior:"smooth"
+  });
+
+  if(
+    name === "discover" &&
+    !state.games.length
+  ){
+    loadGames();
+  }
+
+}
+
+
+/* API */
+
+async function api(url){
+
+  const response =
+    await fetch(url);
+
+  if(!response.ok){
+
+    throw new Error(
+      "API request failed"
+    );
+
+  }
+
+  return response.json();
+
+}
+
+
+/* LOAD GAMES */
+
+async function loadGames(search=""){
+
+  const status =
+    document.getElementById("gameStatus");
+
+  if(status){
+
+    status.textContent =
+      "Loading experiences...";
+
+  }
+
+  try{
+
+    let url =
+      "/api/games";
+
+    if(search){
+
+      url +=
+        "?q=" +
+        encodeURIComponent(search);
+
+    }
+
+    const data =
+      await api(url);
+
+    state.games =
+      data.games || [];
+
+    renderGames(
+      state.games
+    );
+
+    if(status){
+
+      status.textContent =
+        `${state.games.length} experiences loaded.`;
+
+    }
+
+  }catch(error){
+
+    console.error(error);
+
+    /*
+      GitHub Pages has no backend by itself.
+      This fallback keeps the UI alive.
+    */
+
+    const demo =
+      createDemoGames();
+
+    state.games =
+      demo;
+
+    renderGames(demo);
+
+    if(status){
+
+      status.textContent =
+        "Demo mode — connect your backend for live Roblox data.";
+
+    }
+
+  }
+
+}
+
+
+/* GAME RENDER */
+
+function renderGames(games){
+
+  const grid =
+    document.getElementById(
+      "gamesGrid"
+    );
+
+  const featured =
+    document.getElementById(
+      "featuredGames"
+    );
+
+  if(grid)
+    grid.innerHTML="";
+
+  if(featured)
+    featured.innerHTML="";
+
+  games.forEach(game => {
+
+    if(grid)
+      grid.appendChild(
+        gameCard(game)
+      );
+
+  });
+
+  games
+    .slice(0,4)
+    .forEach(game => {
+
+      if(featured)
+        featured.appendChild(
+          gameCard(game)
+        );
+
+    });
+
+}
+
+
+/* GAME CARD */
+
+function gameCard(game){
+
+  const card =
+    document.createElement(
+      "article"
+    );
+
+  card.className =
+    "gameCard";
+
+  const image =
+    game.thumbnail ||
+    placeholder(
+      game.name
+    );
+
+  card.innerHTML = `
+
+    <div class="thumb">
+
+      <img
+        src="${safe(image)}"
+        alt=""
+      >
+
+      <span class="live">
+        ● LIVE
+      </span>
+
+    </div>
+
+    <div class="cardBody">
+
+      <h3>
+        ${safe(game.name)}
+      </h3>
+
+      <div class="creator">
+        by ${safe(
+          game.creator?.name ||
+          "Unknown"
+        )}
+      </div>
+
+      <div class="meta">
+
+        <span>
+          👥 ${format(
+            game.playing
+          )}
+        </span>
+
+        <span>
+          ◉ ${format(
+            game.visits
+          )}
+        </span>
+
+      </div>
+
+    </div>
+  `;
+
+  card
+    .querySelector("img")
+    .onerror =
+      e => {
+
+        e.target.src =
+          placeholder(
+            game.name
+          );
+
+      };
+
+  card.onclick =
+    () => showGame(
+      game
+    );
+
+  return card;
+
+}
+
+
+/* GAME POPUP */
+
+function showGame(game){
+
+  const image =
+    game.thumbnail ||
+    placeholder(
+      game.name
+    );
+
+  document
+    .getElementById(
+      "modalBox"
+    )
+    .innerHTML = `
+
+      <button
+        class="modalClose"
+        onclick="closeModal()"
+      >
+        ✕
+      </button>
+
+      <div class="modalImage">
+
+        <img
+          src="${safe(image)}"
+          alt=""
+        >
+
+      </div>
+
+      <div class="modalBody">
+
+        <div class="eyebrow">
+          EXPERIENCE
+        </div>
+
+        <h2>
+          ${safe(game.name)}
+        </h2>
+
+        <p>
+          by ${safe(
+            game.creator?.name ||
+            "Unknown creator"
+          )}
+          <br>
+          👥 ${format(
+            game.playing
+          )}
+          playing
+          &nbsp; • &nbsp;
+          ◉ ${format(
+            game.visits
+          )}
+          visits
+        </p>
+
+        <p style="margin-top:12px">
+          ${safe(
+            game.description ||
+            "Explore this experience on Roblox."
+          )}
+        </p>
+
+        <div class="modalActions">
+
+          <button
+            class="primary"
+            onclick="playGame('${safeJS(
+              game.placeId || ""
+            )}')"
+          >
+            ▶ Play on Roblox
+          </button>
+
+          <button
+            class="secondary"
+            onclick="closeModal()"
+          >
+            Close
+          </button>
+
+        </div>
+
+      </div>
+    `;
+
+  openModal();
+
+}
+
+
+/* ROBLOX REDIRECT */
+
+function playGame(placeId){
+
+  if(!placeId){
+
+    toast(
+      "This experience has no place ID."
+    );
+
+    return;
+
+  }
+
+  window.location.href =
+    "https://www.roblox.com/games/" +
+    encodeURIComponent(
+      placeId
+    );
+
+}
+
+
+/* SEARCH */
+
+async function searchGames(){
+
+  const value =
+    document
+      .getElementById(
+        "gameSearch"
+      )
+      .value
+      .trim();
+
+  await loadGames(
+    value
+  );
+
+}
+
+document
+  .getElementById(
+    "gameSearch"
+  )
+  .addEventListener(
+    "keydown",
+    e => {
+
+      if(e.key === "Enter")
+        searchGames();
+
+    }
+  );
+
+
+/* PLAYER SEARCH */
+
+async function searchPlayers(){
+
+  const input =
+    document
+      .getElementById(
+        "playerSearch"
+      );
+
+  const query =
+    input.value.trim();
+
+  const grid =
+    document.getElementById(
+      "playersGrid"
+    );
+
+  const status =
+    document.getElementById(
+      "playerStatus"
+    );
+
+  if(!query){
+
+    status.textContent =
+      "Enter a username.";
+
+    grid.innerHTML="";
+
+    return;
+
+  }
+
+  status.textContent =
+    "Searching players...";
+
+  try{
+
+    const data =
+      await api(
+        "/api/users/search?q=" +
+        encodeURIComponent(
+          query
+        )
+      );
+
+    grid.innerHTML="";
+
+    const players =
+      data.players || [];
+
+    players.forEach(
+      player =>
+        grid.appendChild(
+          playerCard(
+            player
+          )
+        )
+    );
+
+    status.textContent =
+      `${players.length} player(s) found.`;
+
+  }catch(error){
+
+    console.error(error);
+
+    status.textContent =
+      "Player search unavailable.";
+
+    toast(
+      "Could not search players."
+    );
+
+  }
+
+}
+
+document
+  .getElementById(
+    "playerSearch"
+  )
+  .addEventListener(
+    "keydown",
+    e => {
+
+      if(e.key === "Enter")
+        searchPlayers();
+
+    }
+  );
+
+
+/* PLAYER CARD */
+
+function playerCard(player){
+
+  const card =
+    document.createElement(
+      "article"
+    );
+
+  card.className =
+    "playerCard";
+
+  const avatar =
+    player.avatar ||
+    placeholder(
+      player.name
+    );
+
+  card.innerHTML = `
+
+    <img
+      src="${safe(avatar)}"
+      alt=""
+    >
+
+    <div class="playerInfo">
+
+      <h3>
+        ${safe(
+          player.displayName ||
+          player.name
+        )}
+      </h3>
+
+      <p>
+        @${safe(
+          player.name
+        )}
+      </p>
+
+    </div>
+
+    <button
+      class="viewPlayer"
+    >
+      View
+    </button>
+  `;
+
+  card
+    .querySelector("img")
+    .onerror =
+      e => {
+
+        e.target.src =
+          placeholder(
+            player.name
+          );
+
+      };
+
+  card
+    .querySelector(
+      ".viewPlayer"
+    )
+    .onclick =
+      event => {
+
+        event.stopPropagation();
+
+        showPlayer(
+          player
+        );
+
+      };
+
+  return card;
+
+}
+
+
+/* PLAYER POPUP */
+
+function showPlayer(player){
+
+  const avatar =
+    player.avatar ||
+    placeholder(
+      player.name
+    );
+
+  document
+    .getElementById(
+      "modalBox"
+    )
+    .innerHTML = `
+
+      <button
+        class="modalClose"
+        onclick="closeModal()"
+      >
+        ✕
+      </button>
+
+      <div
+        class="modalBody"
+        style="padding-top:45px"
+      >
+
+        <img
+          src="${safe(avatar)}"
+          style="
+            width:110px;
+            height:110px;
+            object-fit:cover;
+            border-radius:30px;
+            margin-bottom:20px;
+          "
+        >
+
+        <div class="eyebrow">
+          PLAYER
+        </div>
+
+        <h2>
+          ${safe(
+            player.displayName ||
+            player.name
+          )}
+        </h2>
+
+        <p>
+          @${safe(
+            player.name
+          )}
+        </p>
+
+        <p>
+          User ID:
+          ${safe(
+            player.id
+          )}
+        </p>
+
+        <div class="modalActions">
+
+          <button
+            class="primary"
+            onclick="openProfile('${safeJS(
+              player.id
+            )}')"
+          >
+            View on Roblox
+          </button>
+
+          <button
+            class="secondary"
+            onclick="closeModal()"
+          >
+            Close
+          </button>
+
+        </div>
+
+      </div>
+    `;
+
+  openModal();
+
+}
+
+
+function openProfile(id){
+
+  window.location.href =
+    "https://www.roblox.com/users/" +
+    encodeURIComponent(id) +
+    "/profile";
+
+}
+
+
+/* MODAL */
+
+function openModal(){
+
+  document
+    .getElementById(
+      "modal"
+    )
+    .classList.remove(
+      "hidden"
+    );
+
+}
+
+function closeModal(){
+
+  document
+    .getElementById(
+      "modal"
+    )
+    .classList.add(
+      "hidden"
+    );
+
+}
+
+
+/* REFRESH */
+
+async function refreshGames(){
+
+  toast(
+    "Refreshing..."
+  );
+
+  await loadGames();
+
+}
+
+
+/* TOAST */
+
+function toast(message){
+
+  const element =
+    document.getElementById(
+      "toast"
+    );
+
+  element.textContent =
+    message;
+
+  element.classList.add(
+    "show"
+  );
+
+  clearTimeout(
+    toast.timer
+  );
+
+  toast.timer =
+    setTimeout(
+      () => {
+
+        element.classList.remove(
+          "show"
+        );
+
+      },
+      2200
+    );
+
+}
+
+
+/* HELPERS */
+
+function format(value){
+
+  const n =
+    Number(value) || 0;
+
+  if(n >= 1000000000)
+    return (
+      (n/1000000000)
+      .toFixed(1) +
+      "B"
+    );
+
+  if(n >= 1000000)
+    return (
+      (n/1000000)
+      .toFixed(1) +
+      "M"
+    );
+
+  if(n >= 1000)
+    return (
+      (n/1000)
+      .toFixed(1) +
+      "K"
+    );
+
+  return String(n);
+
+}
+
+
+function placeholder(text){
+
+  return (
+    "https://placehold.co/800x500/" +
+    "101323/ffffff?text=" +
+    encodeURIComponent(
+      String(text || "Nova")
+        .slice(0,18)
+    )
+  );
+
+}
+
+
+function safe(value){
+
+  return String(
+    value ?? ""
+  ).replace(
+    /[&<>"']/g,
+    char => ({
+      "&":"&amp;",
+      "<":"&lt;",
+      ">":"&gt;",
+      '"':"&quot;",
+      "'":"&#039;"
+    })[char]
+  );
+
+}
+
+
+function safeJS(value){
+
+  return String(
+    value ?? ""
+  )
+  .replace(/\\/g,"\\\\")
+  .replace(/'/g,"\\'")
+  .replace(/\n/g,"\\n")
+  .replace(/\r/g,"\\r");
+
+}
+
+
+/* ESC CLOSE */
+
+document.addEventListener(
+  "keydown",
+  event => {
+
+    if(
+      event.key === "Escape"
+    ){
+
+      closeModal();
+
+    }
+
+  }
+);
+
+
+/* START */
+
+loadGames();
+
+</script>
+
+</body>
+</html>
